@@ -96,7 +96,7 @@ PAGES.financeiro = {
     U.modal('Novo lançamento', `
       <form id="frm-lanc" data-form="salvarLancamento">
         <div class="frm-grid">
-          <div><label>Tipo</label><select name="tipo" id="lanc-tipo">
+          <div><label>Tipo</label><select name="tipo" id="lanc-tipo" data-input="lancTipo">
             <option value="receita" ${tipo==='receita'?'selected':''}>Receita</option>
             <option value="despesa" ${tipo==='despesa'?'selected':''}>Despesa</option></select></div>
           <div><label>Categoria</label><select name="categoria" id="lanc-categoria"></select></div>

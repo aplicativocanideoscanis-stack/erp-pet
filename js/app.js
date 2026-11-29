@@ -314,7 +314,7 @@ window.App = (() => {
       if(notas.autocontrole >= 9) DB.addMedalha(aula.caoId, 'Rei do Fica');
       if(notas.foco >= 9) DB.addMedalha(aula.caoId, 'Elite em Foco');
       if(notas.distracao >= 9) DB.addMedalha(aula.caoId, 'Aqui Perfeito');
-      PAGES.treinamento.aulaDraft = {caoId:aula.caoId, notas, data:fd.get('data')};
+      PAGES.treinamento.aulaDraft = aula;
       DB.save(); render(); U.toast(`Aula registrada! Média ${media.toFixed(1)}/10 · +${xp} XP 🎖️`);
     },
     salvarCheckin(fd, caoId){
@@ -432,6 +432,7 @@ window.App = (() => {
       const ni = document.getElementById('f-caes'); ni.focus(); ni.setSelectionRange(pos,pos); }
     else if(k === 'filtroGrupo'){ PAGES.creche.filtroGrupo = v; render(); }
     else if(k === 'evolucaoCao'){ PAGES.evolucao.caoSel = v; render(); }
+    else if(k === 'lancTipo'){ PAGES.financeiro.syncCategorias(); }
     else if(k === 'agFiltroTipo'){ PAGES.agenda.fTipo = v; render(); }
     else if(k === 'agFiltroProf'){ PAGES.agenda.fProf = v; render(); }
     else if(k === 'finFiltroStatus'){ PAGES.financeiro.fStatus = v; render(); }
