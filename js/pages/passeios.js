@@ -333,7 +333,9 @@ PAGES.passeios = {
         ${p.pontos.length ? `<ul style="margin:8px 0 0 20px">${p.pontos.map(x=>`<li style="font-size:13px">${x.hora} — ${U.esc(x.tipo)}${x.lat?` <span style="color:#888">(${x.lat}, ${x.lng})</span>`:''}</li>`).join('')}</ul>` : '<p style="color:#777;font-size:13px">Nenhum ponto registrado.</p>'}
         ${p.track && p.track.length ? `<p style="margin-top:10px;font-size:12px;color:#555">Trajeto GPS: ${p.track.length} coordenadas registradas (disponíveis para integração futura com APIs de logística).</p>` : ''}
       </div>`,
-      `<button class="btn ghost" data-action="closeModal">Fechar</button><button class="btn" onclick="window.print()">🖨️ Imprimir / PDF</button>`);
+      `<button class="btn ghost" data-action="closeModal">Fechar</button>
+       ${!p.cobrado?`<button class="btn ghost" data-action="passeioCobrar:${p.id}">💰 Gerar cobrança (${U.fmtMoney(35)})</button>`:'<span class="badge b-green">💰 Cobrado</span>'}
+       <button class="btn" onclick="window.print()">🖨️ Imprimir / PDF</button>`);
     if(p.track && p.track.length > 1 && window.L && document.getElementById('map-resumo')){
       const m = L.map('map-resumo');
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(m);

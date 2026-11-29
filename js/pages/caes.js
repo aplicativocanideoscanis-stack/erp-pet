@@ -21,7 +21,7 @@ PAGES.caes = {
       ${D.caes.filter(c => this.matchCao(c)).map(c => {
         const pat = DB.patente(c.xp||0);
         return `<tr class="click" data-action="caoAbrir:${c.id}">
-          <td><b>${U.esc(c.nome)}</b></td><td>${U.esc(DB.nomeTutor(c.tutorId))}</td><td>${U.esc(c.raca)}</td>
+          <td>${c.foto?`<img src="${c.foto}" style="width:34px;height:34px;border-radius:9px;object-fit:cover;vertical-align:middle"> `:''}<b>${U.esc(c.nome)}</b></td><td>${U.esc(DB.nomeTutor(c.tutorId))}</td><td>${U.esc(c.raca)}</td>
           <td>${U.age(c.nascimento)}</td><td>${c.porte}</td><td><span class="badge ${c.temperamento==='Sociável'?'b-green':c.temperamento==='Reativo'?'b-red':c.temperamento==='Medroso'?'b-blue':'b-amber'}">${c.temperamento}</span></td>
           <td>${pat.atual.ico} ${pat.atual.nome}</td>
           <td>${alertaCao(c) ? '<span class="badge b-red">⚠️ Vacinas/vermífugo</span>' : '<span class="badge b-green">Em dia</span>'}</td></tr>`;
@@ -69,7 +69,7 @@ PAGES.caes = {
     const T = U.todayISO();
     U.modal(`Prontuário — ${U.esc(c.nome)} ${pat.atual.ico}`, `
       <div class="dog-hero">
-        <div class="dog-avatar">🐶</div>
+        ${c.foto?`<img src="${c.foto}" class="dog-avatar" style="object-fit:cover">`:'<div class="dog-avatar">🐶</div>'}
         <div style="flex:1;min-width:220px">
           <b style="font-size:18px">${U.esc(c.nome)}</b>
           <div style="color:var(--text-2)">${U.esc(c.raca)} · ${U.age(c.nascimento)} · ${c.sexo==='F'?'Fêmea':'Macho'} · ${c.peso} kg</div>
@@ -136,6 +136,11 @@ PAGES.caes = {
           <div class="full"><label>Restrições alimentares</label><input name="restricoes" value="${U.esc(c.restricoes||'')}"></div>
           <div class="full"><label>Alergias</label><input name="alergias" value="${U.esc(c.alergias||'')}"></div>
           <div class="full"><label>Observações</label><textarea name="obs" rows="2">${U.esc(c.obs||'')}</textarea></div>
+          <div class="full"><label>Foto do aluno</label>
+            <div style="display:flex;gap:12px;align-items:center">
+              ${c.foto?`<img src="${c.foto}" id="foto-preview" style="width:56px;height:56px;border-radius:14px;object-fit:cover">`:'<div id="foto-preview" class="dog-avatar" style="width:56px;height:56px;font-size:24px;border-radius:14px">🐶</div>'}
+              <input type="file" id="foto-input" accept="image/*" data-input="fotoCao" style="flex:1">
+            </div></div>
         </div>
       </form>`,
       `<button class="btn ghost" data-action="closeModal">Cancelar</button><button class="btn" data-action="submitForm:frm-cao">Salvar</button>`);

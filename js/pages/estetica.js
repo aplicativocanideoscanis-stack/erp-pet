@@ -3,6 +3,8 @@ window.PAGES = window.PAGES || {};
 PAGES.estetica = {
   STAGES: ['Aguardando','No Banho','Secagem/Tosa','Pronto para Retirada'],
   SERVICOS: ['Banho simples','Banho terapêutico','Hidratação','Tosa higiênica','Tosa na máquina','Tosa na tesoura','Corte de unhas','Limpeza de ouvidos'],
+  PRECOS: {'Banho simples':75,'Banho terapêutico':110,'Hidratação':45,'Tosa higiênica':60,'Tosa na máquina':70,'Tosa na tesoura':90,'Corte de unhas':25,'Limpeza de ouvidos':20},
+  total(b){ return U.sum(b.servicos, s => this.PRECOS[s]||0); },
   render(){
     const D = DB.get(), T = U.todayISO();
     const doDia = D.banhos.filter(b => b.data === T).concat(D.banhos.filter(b => b.data !== T && b.status !== 'Pronto para Retirada'));
@@ -16,9 +18,11 @@ PAGES.estetica = {
             <div style="display:flex;align-items:center;gap:8px">
               <b style="flex:1">🐕 ${U.esc(c.nome)}</b><span class="badge b-gray">${b.hora}</span></div>
             <div style="font-size:12px;color:var(--text-2);margin:6px 0">${b.servicos.map(U.esc).join(' · ')}</div>
-            <div style="font-size:11.5px;color:var(--text-2)">✂️ ${U.esc(DB.nomeProf(b.profId))}</div>
+            <div style="font-size:11.5px;color:var(--text-2)">✂️ ${U.esc(DB.nomeProf(b.profId))} · <b style="color:var(--text)">${U.fmtMoney(this.total(b))}</b></div>
+            ${b.cobrado?'<span class="badge b-green" style="margin-top:6px">💰 Cobrado</span>':''}
             ${b.status==='Aguardando'?'<button class="btn sm ghost" style="margin-top:8px" data-action="banhoChecklist:'+b.id+':entrada">📋 Checklist de entrada</button>':''}
             ${b.status==='Pronto para Retirada'?'<button class="btn sm ghost" style="margin-top:8px" data-action="banhoChecklist:'+b.id+':saida">📋 Checklist de saída</button>':''}
+            ${b.status==='Pronto para Retirada'&&!b.cobrado?`<button class="btn sm green" style="margin-top:8px" data-action="banhoCobrar:${b.id}">💰 Gerar cobrança (${U.fmtMoney(this.total(b))})</button>`:''}
             ${sig?`<button class="btn sm" style="margin-top:8px" data-action="banhoAvancar:${b.id}">→ ${sig}</button>`:'<button class="btn sm green" style="margin-top:8px" data-action="closeModal">🏁 Retirada concluída</button>'}
           </div>`;
         }).join('') || '<div class="page-sub" style="text-align:center;padding:14px">—</div>'}

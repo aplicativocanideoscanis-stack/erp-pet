@@ -25,7 +25,8 @@ PAGES.financeiro = {
       return tabs + `
       <div class="page-head"><div><h2>💰 Painel Financeiro</h2><div class="page-sub">Fechamento de ${new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</div></div>
         <button class="btn" data-action="lancNovo">＋ Novo lançamento</button>
-        <button class="btn ghost" onclick="window.print()">🖨️ Exportar (PDF)</button></div>
+        <button class="btn ghost" data-action="finCSV">📥 Exportar CSV</button>
+        <button class="btn ghost" onclick="window.print()">🖨️ PDF</button></div>
       <div class="grid g-kpi" style="margin-bottom:16px">
         <div class="card kpi"><div class="k-ico" style="background:#dcfce7">📈</div><div><div class="k-val" style="color:var(--green)">${U.fmtMoney(fin.receita)}</div><div class="k-lab">Receitas do mês</div></div></div>
         <div class="card kpi"><div class="k-ico" style="background:#fee2e2">📉</div><div><div class="k-val" style="color:var(--red)">${U.fmtMoney(fin.despesa)}</div><div class="k-lab">Despesas do mês</div></div></div>
@@ -72,7 +73,8 @@ PAGES.financeiro = {
     return tabs + `
     <div class="page-head"><div><h2>${tipo==='receita'?'📥 Contas a Receber':'📤 Contas a Pagar'}</h2>
       <div class="page-sub">Em aberto: <b>${U.fmtMoney(totalAberto)}</b></div></div>
-      <button class="btn" data-action="lancNovo">＋ Novo lançamento</button></div>
+      <button class="btn" data-action="lancNovo">＋ Novo lançamento</button>
+      <button class="btn ghost" data-action="finCSV">📥 Exportar CSV</button></div>
     <div class="filters"><select data-input="finFiltroStatus"><option value="">Todos os status</option>${['Pago','Pendente','Atrasado'].map(s=>`<option ${this.fStatus===s?'selected':''}>${s}</option>`).join('')}</select></div>
     <div class="card tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>${tipo==='receita'?'Tutor':'—'}</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>
       ${lista.map(l => `<tr><td>${U.fmtBR(l.data)}</td><td>${U.esc(l.descricao)}</td>

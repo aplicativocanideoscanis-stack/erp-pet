@@ -5,7 +5,7 @@ window.App = (() => {
     {grupo:'Alunos', itens:[['caes','🐕','Cães & Prontuários'],['tutores','👤','Tutores']]},
     {grupo:'Escola', itens:[['treinamento','🎓','Adestramento'],['evolucao','📈','Evolução & Gamificação']]},
     {grupo:'Operação', itens:[['creche',' daycare','Creche & Manejo'],['passeios','🚶','Dog Walker'],['estetica','🛁','Banho & Tosa'],['agenda','📅','Agenda']]},
-    {grupo:'Gestão', itens:[['financeiro','💰','Financeiro']]}
+    {grupo:'Gestão', itens:[['financeiro','💰','Financeiro'],['equipe','🧑‍🏫','Equipe']]}
   ];
   NAV[3].itens[0] = ['creche','🏡','Creche & Manejo'];
   let pagina = 'dashboard';
@@ -17,7 +17,14 @@ window.App = (() => {
       <nav class="nav">${NAV.map(g => `<div class="nav-group">${g.grupo}</div>` +
         g.itens.map(([id,ico,lab]) => `<a href="#/${id}" class="${atual===id?'active':''}"><span class="ico">${ico}</span>${lab}</a>`).join('')
       ).join('')}</nav>
-      <div class="side-foot">Escola Canina PatAmiga<br>v1.0 · dados locais (localStorage)<br><button class="btn sm ghost" style="margin-top:8px;color:#cfe6e6;border-color:rgba(255,255,255,.3)" data-action="resetDemo">↺ Restaurar demonstração</button></div>`;
+      <div class="side-foot">Escola Canina PatAmiga<br>v2.0 · dados locais (localStorage)<br>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn sm ghost" style="color:#cfe6e6;border-color:rgba(255,255,255,.3)" data-action="backupExportar" title="Baixar cópia de segurança em JSON">⬇ Backup</button>
+          <button class="btn sm ghost" style="color:#cfe6e6;border-color:rgba(255,255,255,.3)" data-action="backupImportar" title="Restaurar cópia de segurança">⬆ Restaurar</button>
+          <button class="btn sm ghost" style="color:#cfe6e6;border-color:rgba(255,255,255,.3)" data-action="resetDemo">↺ Demo</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+      </div>`;
   }
   function topbar(){
     return `<button class="burger" data-action="toggleMenu">☰</button>
@@ -85,7 +92,39 @@ window.App = (() => {
     U.toast(ok ? 'Medalha desbloqueada! 🏅' : 'Medalha removida.');
     PAGES.caes.abrir(id);
   };
-  A.resetDemo2 = null;
+  /* Backup / restauração */
+  A.backupExportar = () => {
+    U.download(`patamiga-backup-${U.todayISO()}.json`, JSON.stringify(DB.get(), null, 2));
+    U.toast('Backup exportado. 💾');
+  };
+  A.backupImportar = () => {
+    const inp = document.getElementById('import-file');
+    inp.onchange = () => {
+      const f = inp.files[0]; if(!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try{
+          const dados = JSON.parse(r.result);
+          if(!Array.isArray(dados.caes) || !Array.isArray(dados.tutores) || !Array.isArray(dados.lancamentos)) throw new Error('estrutura inválida');
+          if(!confirm('Restaurar este backup? Os dados atuais serão substituídos.')) return;
+          localStorage.setItem('patamiga_erp_v1', JSON.stringify(dados));
+          location.reload();
+        }catch(e){ U.toast('Arquivo de backup inválido.', true); }
+      };
+      r.readAsText(f); inp.value = '';
+    };
+    inp.click();
+  };
+
+  /* Equipe */
+  A.equipeNovo = () => PAGES.equipe.form(null);
+  A.equipeEditar = (el, id) => PAGES.equipe.form(id);
+  A.equipeExcluir = (el, id) => {
+    if(!confirm(`Excluir ${DB.nomeProf(id)} do quadro da equipe?`)) return;
+    const d = DB.get();
+    d.profissionais = d.profissionais.filter(p => p.id !== id);
+    DB.save(); render(); U.toast('Profissional removido.');
+  };
 
   /* Treinamento */
   A.treinTab = (el, t) => { PAGES.treinamento.tab = t; render(); };
@@ -163,6 +202,26 @@ window.App = (() => {
     DB.save(); render(); U.toast('Status atualizado: ' + b.status);
   };
   A.banhoChecklist = (el, id, fase) => PAGES.estetica.checklist(id, fase);
+  A.banhoCobrar = (el, id) => {
+    const b = DB.get().banhos.find(x => x.id === id);
+    const c = DB.cao(b.caoId);
+    const valor = PAGES.estetica.total(b);
+    DB.get().lancamentos.push({id:U.uid('fin'), tipo:'receita', categoria:'Banho/Tosa',
+      descricao:`Serviços estéticos — ${c.nome} (${DB.nomeTutor(c.tutorId)})`, valor, data:U.todayISO(),
+      status:'Pendente', tutorId:c.tutorId});
+    b.cobrado = true;
+    DB.save(); render(); U.toast(`Cobrança de ${U.fmtMoney(valor)} gerada no financeiro. 💰`);
+  };
+  A.passeioCobrar = (el, id) => {
+    const p = DB.get().passeios.find(x => x.id === id);
+    const c = DB.cao(p.caoId);
+    const valor = 35;
+    DB.get().lancamentos.push({id:U.uid('fin'), tipo:'receita', categoria:'Passeios',
+      descricao:`Passeio avulso — ${c.nome} (${DB.nomeTutor(c.tutorId)})`, valor, data:U.todayISO(),
+      status:'Pendente', tutorId:c.tutorId});
+    p.cobrado = true;
+    DB.save(); U.closeModal(); render(); U.toast(`Cobrança de ${U.fmtMoney(valor)} gerada no financeiro. 💰`);
+  };
 
   /* Agenda */
   A.agendaNovo = () => PAGES.agenda.formNovo();
@@ -188,6 +247,15 @@ window.App = (() => {
     DB.save(); render(); U.toast('Lançamento excluído.');
   };
   A.recibo = (el, id) => PAGES.financeiro.recibo(id);
+  A.finCSV = () => {
+    const linhas = [['Data','Tipo','Categoria','Descrição','Tutor','Valor (R$)','Status']];
+    [...DB.get().lancamentos].sort((a,b)=>a.data.localeCompare(b.data)).forEach(l => {
+      linhas.push([U.fmtBR(l.data), l.tipo, l.categoria, l.descricao, l.tutorId?DB.nomeTutor(l.tutorId):'', String(l.valor).replace('.',','), l.status]);
+    });
+    const csv = '\uFEFF' + linhas.map(l => l.map(c => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+    U.download(`patamiga-financeiro-${U.todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
+    U.toast('Relatório CSV exportado. 📥');
+  };
   A.planoComercialNovo = () => {
     U.modal('Novo plano / pacote', `
       <form id="frm-pc" data-form="salvarPlanoComercial">
@@ -209,10 +277,12 @@ window.App = (() => {
         sexo:fd.get('sexo'), peso:+fd.get('peso')||0, porte:fd.get('porte'), temperamento:fd.get('temperamento'),
         castrado:fd.get('castrado')==='true', microchip:fd.get('microchip'), restricoes:fd.get('restricoes'),
         alergias:fd.get('alergias'), obs:fd.get('obs')};
+      if(PAGES.caes.fotoPendente) dados.foto = PAGES.caes.fotoPendente;
       if(id){ Object.assign(DB.cao(id), dados); U.toast('Prontuário atualizado. ✅'); }
       else { dados.id = U.uid('cao'); dados.xp = 0; dados.medalhas = [];
         dados.vacinas = []; dados.vermifugo = {data:U.todayISO(), proxima:U.addDays(U.todayISO(),90)};
-        d.caes.push(dados); U.toast('Aluno matriculado! 🐶 +0 XP'); }
+        d.caes.push(dados); U.toast('Aluno matriculado! 🐶'); }
+      PAGES.caes.fotoPendente = null;
       DB.save(); U.closeModal(); render();
     },
     salvarTutor(fd, id){
@@ -321,6 +391,13 @@ window.App = (() => {
       DB.get().planos.push({id:U.uid('pac'), nome:fd.get('nome'), tipo:fd.get('tipo'),
         preco:+fd.get('preco')||0, descricao:fd.get('descricao')||''});
       DB.save(); U.closeModal(); render(); U.toast('Plano criado. 🎁');
+    },
+    salvarProfissional(fd, id){
+      const d = DB.get();
+      const dados = {nome:fd.get('nome'), cargo:fd.get('cargo'), telefone:fd.get('telefone'), cor:fd.get('cor')};
+      if(id) Object.assign(DB.prof(id), dados);
+      else d.profissionais.push({id:U.uid('pro'), ...dados});
+      DB.save(); U.closeModal(); render(); U.toast('Profissional salvo. ✅');
     }
   };
 
@@ -358,6 +435,13 @@ window.App = (() => {
     else if(k === 'agFiltroTipo'){ PAGES.agenda.fTipo = v; render(); }
     else if(k === 'agFiltroProf'){ PAGES.agenda.fProf = v; render(); }
     else if(k === 'finFiltroStatus'){ PAGES.financeiro.fStatus = v; render(); }
+    else if(k === 'fotoCao'){
+      const f = el.files[0]; if(!f) return;
+      U.resizeImage(f).then(data => { if(!data){ U.toast('Não foi possível ler a imagem.', true); return; }
+        PAGES.caes.fotoPendente = data;
+        document.getElementById('foto-preview').outerHTML = `<img src="${data}" id="foto-preview" style="width:56px;height:56px;border-radius:14px;object-fit:cover">`;
+      });
+    }
     else if(k === 'buscaGlobal'){
       const box = document.getElementById('busca-result');
       const f = v.trim().toLowerCase();
@@ -401,5 +485,5 @@ window.App = (() => {
   /* Boot */
   document.documentElement.setAttribute('data-theme', DB.get().config.tema || 'light');
   go(location.hash.replace('#/','') || 'dashboard', true);
-  return {go, render};
+  return {go, render, actions:A, forms:FORMS};
 })();

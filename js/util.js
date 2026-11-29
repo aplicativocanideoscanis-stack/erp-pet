@@ -37,5 +37,30 @@ window.U = {
   },
   selectOptions(list, valKey, labelFn, selected){
     return list.map(x => `<option value="${U.esc(x[valKey])}" ${x[valKey]==selected?'selected':''}>${U.esc(labelFn(x))}</option>`).join('');
+  },
+
+  /* Download de arquivos (backup, CSV, exportações) */
+  download(nome, conteudo, tipo='application/json'){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([conteudo], {type: tipo}));
+    a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 800);
+  },
+
+  /* Redimensiona foto escolhida para caber no LocalStorage */
+  resizeImage(file, max=320){
+    return new Promise(res => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', .72));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+      img.src = url;
+    });
   }
 };
