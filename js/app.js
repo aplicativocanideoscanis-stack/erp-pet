@@ -143,9 +143,11 @@ window.App = (() => {
 
   /* Passeios */
   A.passeioNovo = () => PAGES.passeios.formNovo();
-  A.passeioIniciar = (el, id) => PAGES.passeios.iniciar(id);
+  A.passeioIniciar = (el, id) => PAGES.passeios.escolherModo(id);
+  A.passeioIniciarModo = (el, id, modo) => PAGES.passeios.iniciar(id, modo);
+  A.passeioModoSim = () => { PAGES.passeios.pararGPS(); PAGES.passeios.mudarParaSim(); };
   A.passeioRetomar = (el, id) => PAGES.passeios.retomar(id);
-  A.passeioMinimizar = () => { if(timerWalk){ clearInterval(timerWalk); timerWalk = null; } PAGES.passeios.sim.ativo = false; render(); };
+  A.passeioMinimizar = () => PAGES.passeios.minimizar();
   A.poi = (el, tipo) => PAGES.passeios.addPOI(decodeURIComponent(tipo));
   A.passeioFinalizar = () => PAGES.passeios.finalizar();
   A.passeioResumo = (el, id) => PAGES.passeios.resumo(id);
